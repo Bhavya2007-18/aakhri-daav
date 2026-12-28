@@ -5,6 +5,7 @@ import type {
   ItemId,
   MatchConfig,
   PersonalityId,
+  Shell,
   TableSkinId,
   WeaponSkinId,
 } from '../types';
@@ -244,7 +245,7 @@ class GameSceneController {
     sealEl.classList.toggle('hidden', !showVerdict);
     if (showVerdict && state.knownCurrentShell) {
       sealEl.dataset.shell = state.knownCurrentShell;
-      const labels: Record<typeof state.knownCurrentShell, string> = {
+      const labels: Record<Shell, string> = {
         live: 'LIVE',
         blank: 'BLANK',
         double: '2× LIVE',

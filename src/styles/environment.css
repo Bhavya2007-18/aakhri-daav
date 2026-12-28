@@ -1,0 +1,519 @@
+/* ==========================================================================
+   AAKHRI DAAV — 2.5D Environment Planes (Layers 0-2), Lighting & Camera Rig
+   ========================================================================== */
+
+.game-viewport {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  min-height: 670px;
+  overflow: hidden;
+  background: var(--bg-void);
+  user-select: none;
+}
+
+.camera-rig {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 48%;
+  transition: transform 640ms cubic-bezier(0.22, 0.85, 0.3, 1);
+}
+
+.diorama-3d {
+  position: absolute;
+  inset: -2%;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+
+.camera-rig[data-camera='push-dealer'] {
+  transform: scale(1.055) translateY(2%);
+}
+
+.camera-rig[data-camera='push-weapon'] {
+  transform: scale(1.048) translateY(-1%);
+}
+
+.camera-rig[data-camera='push-table'] {
+  transform: scale(1.04) translateY(-1.6%);
+}
+
+.camera-rig[data-camera='impact-player'] {
+  transform: scale(1.08) translateY(-2.1%) rotate(-0.65deg);
+  filter: contrast(1.1) saturate(1.12);
+}
+
+.camera-rig[data-camera='impact-dealer'] {
+  transform: scale(1.065) translateY(2.2%) rotate(0.5deg);
+}
+
+.camera-rig[data-camera='outcome'] {
+  transform: scale(1.035) translateY(0.6%);
+  filter: brightness(0.74) contrast(1.08);
+}
+
+/* Fullscreen impact & blank flashes (opacity driven by WAAPI on GPU) */
+.screen-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  opacity: 0;
+  will-change: opacity;
+}
+
+.screen-flash[data-flash='live'] {
+  background: radial-gradient(
+    circle at 50% 54%,
+    rgba(255, 214, 152, 0.9),
+    rgba(182, 39, 25, 0.42) 24%,
+    rgba(30, 5, 4, 0.32) 56%,
+    transparent 78%
+  );
+}
+
+.screen-flash[data-flash='blank'] {
+  background: radial-gradient(
+    circle at 50% 56%,
+    rgba(162, 198, 206, 0.18),
+    transparent 45%
+  );
+}
+
+/* Critical 1-HP peripheral pulse (opacity-only, zero box-shadow repaint) */
+.game-viewport.player-critical::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 50%, transparent 56%, rgba(138, 22, 16, 0.5) 100%);
+  animation: critical-pulse 2.4s ease-in-out infinite;
+}
+
+/* Multi-plane 2.5D depth wrappers */
+.env-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.depth-plane {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* LAYER 0: Deep atmospheric background (receding back wall & stone floor) */
+.plane-bg {
+  z-index: 1;
+  transform: scale(1.04);
+  will-change: transform;
+  contain: layout style;
+}
+
+.room-deep-backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 52% 46% at 50% 34%, rgba(62, 42, 26, 0.72), transparent 68%),
+    radial-gradient(circle at 18% 36%, rgba(44, 30, 19, 0.45), transparent 42%),
+    radial-gradient(circle at 82% 36%, rgba(44, 30, 19, 0.45), transparent 42%),
+    linear-gradient(180deg, #100c09 0%, #0a0807 62%, #050404 100%);
+}
+
+.room-ambient-red {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 98%, rgba(112, 22, 16, 0.2), transparent 45%),
+    radial-gradient(circle at 10% 72%, rgba(88, 18, 14, 0.13), transparent 36%),
+    radial-gradient(circle at 90% 72%, rgba(88, 18, 14, 0.13), transparent 36%);
+}
+
+/* LAYER 1: Haveli architecture, pillars, poster, lanterns, fan */
+.plane-arch {
+  z-index: 2;
+  transform: scale(1.025);
+  will-change: transform;
+  contain: layout style;
+}
+
+.haveli-architecture-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Perspective-angled faded Hindi poster mounted on left receding haveli wall */
+.wall-poster {
+  position: absolute;
+  left: clamp(24px, 5.4vw, 108px);
+  top: clamp(165px, 26vh, 250px);
+  width: clamp(98px, 8.4vw, 130px);
+  padding: 10px 9px 11px;
+  background:
+    linear-gradient(155deg, rgba(168, 139, 98, 0.2), rgba(58, 43, 28, 0.56)),
+    #251c14;
+  border: 1px solid rgba(124, 98, 64, 0.44);
+  box-shadow: 8px 14px 24px rgba(0, 0, 0, 0.78), inset 0 0 16px rgba(0, 0, 0, 0.62);
+  transform: perspective(500px) rotateY(34deg) skewY(-4deg);
+  opacity: 0.74;
+}
+
+.poster-pin {
+  position: absolute;
+  top: 5px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--brass-dim);
+  box-shadow: 0 1px 2px #000;
+}
+.poster-pin.left { left: 7px; }
+.poster-pin.right { right: 7px; }
+
+.poster-frame {
+  border: 1px solid rgba(166, 128, 76, 0.32);
+  padding: 10px 6px 8px;
+  text-align: center;
+}
+
+.poster-title {
+  display: block;
+  font-family: var(--font-hi);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #c2b093;
+}
+
+.poster-rule {
+  display: block;
+  width: 44%;
+  height: 1px;
+  margin: 7px auto 5px;
+  background: rgba(173, 134, 79, 0.36);
+}
+
+.poster-ornament {
+  display: block;
+  font-size: 8px;
+  color: rgba(166, 74, 59, 0.75);
+}
+
+/* Slowly rotating antique brass & teak ceiling fan */
+.ceiling-fan-assembly {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 420px;
+  height: 110px;
+  opacity: 0.68;
+}
+
+.fan-rod {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 6px;
+  height: 42px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, #1b140d, #5c4527, #17110b);
+}
+
+.fan-rotator {
+  position: absolute;
+  top: 40px;
+  left: 50%;
+  width: 340px;
+  height: 36px;
+  transform: translateX(-50%) scaleY(0.28);
+  animation: fan-spin 13s linear infinite;
+}
+
+.fan-blade {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 155px;
+  height: 22px;
+  border-radius: 3px 16px 16px 3px;
+  transform-origin: 0% 50%;
+  background: linear-gradient(90deg, #2b1d12, #17100b 65%, #0c0907);
+  border: 1px solid rgba(110, 81, 44, 0.32);
+}
+
+.fan-blade.b1 { transform: translateY(-50%) rotate(0deg); }
+.fan-blade.b2 { transform: translateY(-50%) rotate(120deg); }
+.fan-blade.b3 { transform: translateY(-50%) rotate(240deg); }
+
+.fan-hub {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 35% 35%, #9d7b45, #2b1f10);
+  border: 2px solid #140e08;
+}
+
+/* Flanking oxidized brass wall lanterns */
+.brass-lantern {
+  position: absolute;
+  top: clamp(190px, 29vh, 275px);
+  width: 34px;
+  height: 62px;
+}
+
+.lantern-left { left: 16.5%; }
+.lantern-right { right: 16.5%; }
+
+.lantern-bracket {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  width: 22px;
+  height: 4px;
+  transform: translateX(-50%);
+  background: #4e3920;
+}
+
+.lantern-cage {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  width: 22px;
+  height: 36px;
+  transform: translateX(-50%);
+  border: 2px solid #755832;
+  border-radius: 7px 7px 5px 5px;
+  background: radial-gradient(circle at 50% 58%, rgba(255, 192, 102, 0.72), rgba(140, 62, 22, 0.34) 60%, rgba(18, 12, 8, 0.92));
+  box-shadow: inset 0 0 8px rgba(242, 152, 58, 0.55);
+}
+
+.lantern-flame {
+  position: absolute;
+  bottom: 7px;
+  left: 50%;
+  width: 6px;
+  height: 11px;
+  transform: translateX(-50%);
+  border-radius: 50% 50% 40% 40%;
+  background: linear-gradient(180deg, #fff2c6, #e58a34);
+  animation: lantern-breathe 3.6s ease-in-out infinite alternate;
+}
+
+.lantern-right .lantern-flame {
+  animation-delay: 1.2s;
+}
+
+.lantern-glow {
+  position: absolute;
+  top: -38px;
+  left: -58px;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(214, 131, 52, 0.2), rgba(132, 54, 24, 0.07) 48%, transparent 72%);
+}
+
+/* LAYER 2: Central dealer architectural niche & overhead tungsten spotlight */
+.plane-niche {
+  z-index: 3;
+  will-change: transform;
+  contain: layout style;
+}
+
+.dealer-arch-niche {
+  position: absolute;
+  left: 50%;
+  top: 7.5%;
+  width: min(560px, 44vw);
+  height: 82%;
+  transform: translateX(-50%);
+}
+
+.dealer-niche-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.dealer-niche-halo {
+  position: absolute;
+  left: 50%;
+  top: 18%;
+  width: 78%;
+  height: 54%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 50% 44%,
+    rgba(224, 158, 82, 0.16) 0%,
+    rgba(138, 76, 38, 0.08) 44%,
+    transparent 74%
+  );
+}
+
+.overhead-lamp {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 960px;
+  height: 100%;
+}
+
+.lamp-cord {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 3px;
+  height: 52px;
+  transform: translateX(-50%);
+  background: #171310;
+}
+
+.lamp-shade {
+  position: absolute;
+  top: 46px;
+  left: 50%;
+  width: 112px;
+  height: 28px;
+  transform: translateX(-50%);
+  border-radius: 50% 50% 8px 8px / 100% 100% 12% 12%;
+  background: linear-gradient(180deg, #1d1712, #523e27 72%, #291e12);
+  border: 1px solid rgba(182, 142, 84, 0.45);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.85);
+}
+
+.lamp-bulb {
+  position: absolute;
+  top: 70px;
+  left: 50%;
+  width: 24px;
+  height: 12px;
+  transform: translateX(-50%);
+  border-radius: 0 0 12px 12px;
+  background: radial-gradient(circle, #ffebb8 10%, #e49c48 70%, transparent 100%);
+  box-shadow: 0 0 28px 10px rgba(228, 156, 72, 0.34);
+  animation: tungsten-flicker 8s ease-in-out infinite;
+}
+
+.tungsten-cone {
+  position: absolute;
+  top: 74px;
+  left: 50%;
+  width: min(860px, 84vw);
+  height: 82%;
+  transform: translateX(-50%);
+  clip-path: polygon(45% 0%, 55% 0%, 100% 100%, 0% 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(234, 174, 96, 0.16) 0%,
+    rgba(208, 138, 66, 0.085) 44%,
+    rgba(164, 96, 44, 0.035) 76%,
+    transparent 100%
+  );
+}
+
+.room-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 50% 48%,
+    transparent 35%,
+    rgba(6, 5, 5, 0.5) 72%,
+    rgba(3, 3, 3, 0.92) 100%
+  );
+}
+
+.atmosphere-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* Scene stage anchoring Layer 3 (Dealer) + Layers 4-5 (Table & Objects) */
+.scene-stage {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  perspective: 1150px;
+}
+
+@keyframes ambient-camera-drift {
+  0% { translate: 0px 0px; }
+  100% { translate: 0px -3px; }
+}
+
+@keyframes fan-spin {
+  from { transform: translateX(-50%) scaleY(0.28) rotate(0deg); }
+  to { transform: translateX(-50%) scaleY(0.28) rotate(360deg); }
+}
+
+@keyframes tungsten-flicker {
+  0%, 100% { opacity: 1; }
+  46% { opacity: 0.97; }
+  48% { opacity: 0.86; }
+  50% { opacity: 1; }
+  79% { opacity: 0.95; }
+  81% { opacity: 0.99; }
+}
+
+@keyframes lantern-breathe {
+  0% { opacity: 0.8; transform: scale(0.97); }
+  100% { opacity: 1; transform: scale(1.035); }
+}
+
+@keyframes live-flash {
+  0% { opacity: 0; }
+  14% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes blank-flash {
+  0% { opacity: 0; }
+  25% { opacity: 0.85; }
+  100% { opacity: 0; }
+}
+
+@keyframes critical-pulse {
+  0%, 100% { opacity: 0.34; }
+  50% { opacity: 0.8; }
+}
+
+/* Environmental room events */
+.game-viewport[data-room-event='lights_out'] .tungsten-cone,
+.game-viewport[data-room-event='lights_out'] .lamp-bulb {
+  opacity: 0.25;
+}
+.game-viewport[data-room-event='lights_out'] .room-vignette {
+  background: radial-gradient(ellipse at 50% 48%, transparent 18%, rgba(3, 3, 3, 0.86) 62%, rgba(0, 0, 0, 0.98) 100%);
+}
+.game-viewport[data-room-event='double_damage'] .room-ambient-red {
+  background: radial-gradient(circle at 50% 60%, rgba(162, 26, 18, 0.32), transparent 62%);
+}
+.game-viewport[data-room-event='table_shake'] .table-stage {
+  animation: table-tremor 4.2s ease-in-out infinite;
+}
+
+@keyframes table-tremor {
+  0%, 82%, 100% { translate: 0 0; }
+  85% { translate: -2px 1px; }
+  88% { translate: 2px -1px; }
+  91% { translate: -1px 1px; }
+  94% { translate: 1px 0; }
+}

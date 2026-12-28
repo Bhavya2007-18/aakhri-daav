@@ -1,0 +1,88 @@
+@import './styles/environment.css';
+@import './styles/table-objects.css';
+@import './styles/hud.css';
+@import './styles/menu.css';
+
+:root {
+  --bg-void: #070606;
+  --bg-charcoal: #120f0d;
+  --wood-deep: #180f09;
+  --wood-dark: #2a1910;
+  --wood-mid: #4c2f1c;
+  --wood-warm: #714a2e;
+  --brass: #cca866;
+  --brass-bright: #e0be7c;
+  --brass-dim: #81653a;
+  --brass-dark: #3f2f19;
+  --ivory: #ebe0cc;
+  --ivory-soft: #cfc2ac;
+  --ivory-muted: #9e917d;
+  --blood: #98251c;
+  --blood-bright: #d04436;
+  --slate-blank: #66909b;
+  --amber-light: #e5a356;
+
+  /* 4-family cohesive typography hierarchy */
+  --font-title: 'Bebas Neue', Impact, 'Arial Narrow Bold', sans-serif;
+  --font-ui: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-hi: 'Noto Sans Devanagari', sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--bg-void);
+  color: var(--ivory);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brass-bright);
+  outline-offset: 2px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.ui-icon,
+.asset-svg {
+  display: block;
+}
+
+@media (max-width: 900px), (max-height: 670px) {
+  html,
+  body,
+  #app {
+    overflow-y: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,971 @@
+/* ==========================================================================
+   AAKHRI DAAV — Layer 3 (Dealer), Layer 4 (2.5D Table) & Layer 5 (Objects)
+   ========================================================================== */
+
+/* ---------- LAYER 3: Dealer Character Stage & Depth Grounding ---------- */
+.dealer-stage {
+  position: absolute;
+  z-index: 12;
+  left: 50%;
+  top: clamp(114px, 15.5vh, 170px);
+  width: clamp(220px, 19.8vw, 292px);
+  transform: translate3d(-50%, 0, 0);
+  will-change: transform;
+  pointer-events: none;
+}
+
+.game-viewport[data-turn='dealer'] .dealer-rim-light {
+  opacity: 1;
+}
+
+.game-viewport[data-focus='dealer'] .dealer-rig {
+  transform: scale(1.028) translateY(-3px);
+}
+
+.dealer-stage.dealer-hit .dealer-rig {
+  animation: dealer-recoil-hit 520ms cubic-bezier(0.2, 0.85, 0.3, 1);
+}
+
+.dealer-rig {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: transform 280ms cubic-bezier(0.22, 0.85, 0.3, 1);
+  animation: dealer-breathe 4.8s ease-in-out infinite;
+}
+
+.dealer-rim-light {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  width: 78%;
+  height: 70%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(232, 162, 82, 0.18), rgba(152, 37, 28, 0.08) 54%, transparent 74%);
+  pointer-events: none;
+}
+
+/* Soft ambient occlusion & contact shadow grounding Dealer behind the table edge */
+.dealer-contact-ao {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  width: 88%;
+  height: 46px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.42) 55%, transparent 78%);
+  pointer-events: none;
+}
+
+.dealer-svg {
+  position: relative;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.dealer-torso {
+  transform-origin: 140px 265px;
+}
+
+.dealer-head {
+  transform-origin: 140px 155px;
+  transition: transform 440ms cubic-bezier(0.25, 0.8, 0.3, 1);
+}
+
+.dealer-pupils {
+  transition: transform 280ms ease-out;
+}
+
+.dealer-eyelid {
+  transform-origin: 140px 84px;
+  transform: scaleY(0.06);
+  transition: transform 110ms ease-in-out;
+}
+
+.dealer-rig[data-blink='closed'] .dealer-eyelid {
+  transform: scaleY(1.15);
+}
+
+/* Subtle gaze tracking */
+.dealer-rig[data-gaze='table'] .dealer-pupils { transform: translate(0px, 2.4px); }
+.dealer-rig[data-gaze='table'] .dealer-head { transform: translateY(4px) rotate(1.2deg); }
+.dealer-rig[data-gaze='left'] .dealer-pupils { transform: translate(-3px, 1px); }
+.dealer-rig[data-gaze='right'] .dealer-pupils { transform: translate(3px, 1px); }
+
+/* Expression states */
+.dealer-mouth .mouth-smile,
+.dealer-mouth .mouth-scowl,
+.dealer-mouth .mouth-shock {
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+.dealer-mouth .mouth-neutral {
+  opacity: 1;
+  transition: opacity 220ms ease;
+}
+
+.dealer-brows .brow {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 260ms ease;
+}
+
+.dealer-rig[data-mood='thinking'] .dealer-head { transform: translateY(3px) rotate(-3deg); }
+.dealer-rig[data-mood='thinking'] .brow-left { transform: translateY(2px) rotate(6deg); }
+.dealer-rig[data-mood='thinking'] .brow-right { transform: translateY(-1px) rotate(-4deg); }
+.dealer-rig[data-mood='thinking'] .dealer-eyelid { transform: scaleY(0.3); }
+
+.dealer-rig[data-mood='smiling'] .mouth-neutral,
+.dealer-rig[data-mood='winning'] .mouth-neutral { opacity: 0; }
+.dealer-rig[data-mood='smiling'] .mouth-smile,
+.dealer-rig[data-mood='winning'] .mouth-smile { opacity: 1; }
+.dealer-rig[data-mood='smiling'] .dealer-head { transform: translateY(-2px) rotate(1.8deg); }
+.dealer-rig[data-mood='winning'] .dealer-head { transform: translateY(-5px) scale(1.03); }
+.dealer-rig[data-mood='smiling'] .brow-left,
+.dealer-rig[data-mood='winning'] .brow-left { transform: translateY(-2px) rotate(-4deg); }
+.dealer-rig[data-mood='smiling'] .brow-right,
+.dealer-rig[data-mood='winning'] .brow-right { transform: translateY(-2px) rotate(4deg); }
+
+.dealer-rig[data-mood='angry'] .mouth-neutral { opacity: 0; }
+.dealer-rig[data-mood='angry'] .mouth-scowl { opacity: 1; }
+.dealer-rig[data-mood='angry'] .brow-left { transform: translateY(4px) rotate(16deg); }
+.dealer-rig[data-mood='angry'] .brow-right { transform: translateY(4px) rotate(-16deg); }
+.dealer-rig[data-mood='angry'] .dealer-head { transform: translateY(2px) scale(1.02); }
+
+.dealer-rig[data-mood='nervous'] .brow-left { transform: translateY(-2px) rotate(-14deg); }
+.dealer-rig[data-mood='nervous'] .brow-right { transform: translateY(-2px) rotate(14deg); }
+.dealer-rig[data-mood='nervous'] .dealer-torso { animation-duration: 2.4s, 9.5s; }
+
+.dealer-rig[data-mood='shocked'] .mouth-neutral { opacity: 0; }
+.dealer-rig[data-mood='shocked'] .mouth-shock { opacity: 1; }
+.dealer-rig[data-mood='shocked'] .brow-left { transform: translateY(-6px) rotate(-10deg); }
+.dealer-rig[data-mood='shocked'] .brow-right { transform: translateY(-6px) rotate(10deg); }
+.dealer-rig[data-mood='shocked'] .dealer-head { transform: translateY(-5px) rotate(-2deg); }
+
+.dealer-rig[data-mood='losing'] .mouth-neutral { opacity: 0; }
+.dealer-rig[data-mood='losing'] .mouth-scowl { opacity: 1; }
+.dealer-rig[data-mood='losing'] .dealer-eyelid { transform: scaleY(0.85); }
+.dealer-rig[data-mood='losing'] .dealer-head { transform: translateY(12px) rotate(6deg); }
+.dealer-rig[data-mood='losing'] { filter: saturate(0.55) brightness(0.75); }
+
+.dealer-hand-left,
+.dealer-hand-right {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.game-viewport[data-turn='dealer'] .dealer-hand-left {
+  animation: dealer-hand-idle 1.4s ease-in-out infinite alternate;
+}
+
+.dealer-mood-tag {
+  position: relative;
+  z-index: 2;
+  margin-top: -12px;
+  padding: 3px 12px;
+  border: 1px solid rgba(176, 139, 82, 0.42);
+  background: linear-gradient(180deg, rgba(20, 16, 13, 0.92), rgba(10, 8, 7, 0.95));
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(235, 224, 204, 0.08);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 1.8px;
+  color: var(--ivory-soft);
+  text-transform: uppercase;
+}
+
+/* ---------- LAYER 4: Dimensional 2.5D Gambling Table ---------- */
+.table-stage {
+  position: absolute;
+  z-index: 16;
+  left: 50%;
+  bottom: clamp(134px, 18vh, 182px);
+  width: min(980px, 88vw);
+  height: clamp(270px, 36.5vh, 355px);
+  transform: translate3d(-50%, 0, 0);
+  will-change: transform;
+}
+
+.table-floor-shadow {
+  position: absolute;
+  left: 0%;
+  right: 0%;
+  bottom: -66px;
+  height: 112px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.96), rgba(0, 0, 0, 0.56) 58%, transparent 80%);
+  pointer-events: none;
+}
+
+/* Heavy carved dark teak table legs descending into floor shadow */
+.table-legs {
+  position: absolute;
+  left: 5.5%;
+  right: 5.5%;
+  bottom: -102px;
+  height: 86px;
+  pointer-events: none;
+}
+
+.table-leg {
+  position: absolute;
+  top: 0;
+  width: 34px;
+  height: 86px;
+  border-radius: 2px 2px 4px 4px;
+  background: linear-gradient(90deg, #0b0604 0%, #2c1a0f 36%, #190e08 74%, #080403 100%);
+  border: 1px solid rgba(126, 94, 52, 0.25);
+  box-shadow: 0 14px 22px rgba(0, 0, 0, 0.9);
+}
+.table-leg.leg-fl { left: 10px; transform: perspective(300px) rotateY(14deg); }
+.table-leg.leg-fr { right: 10px; transform: perspective(300px) rotateY(-14deg); }
+
+/* Solid dimensional front slab & carved brass-trimmed apron */
+.table-front-apron {
+  position: absolute;
+  left: 1.6%;
+  right: 1.6%;
+  bottom: -30px;
+  height: 46px;
+  border-radius: 0 0 10px 10px;
+  border: 2px solid #1d1109;
+  border-top: 0;
+  background: linear-gradient(180deg, #331e12 0%, #1c1009 52%, #0e0704 100%);
+  box-shadow: 0 18px 30px rgba(0, 0, 0, 0.9), inset 0 2px 6px rgba(0, 0, 0, 0.72);
+  display: grid;
+  grid-template-columns: 1fr 1.6fr 1fr;
+  gap: 12px;
+  padding: 10px 16px 8px;
+  pointer-events: none;
+}
+
+.apron-top-highlight {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #1b1008, #8c643b 50%, #1b1008);
+  opacity: 0.7;
+}
+
+.apron-brass-trim {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 2px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(204, 168, 102, 0.42) 25%, rgba(204, 168, 102, 0.42) 75%, transparent);
+}
+
+.apron-panel {
+  border: 1px solid rgba(112, 82, 46, 0.24);
+  background: rgba(8, 5, 3, 0.45);
+  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.65);
+}
+
+.gambling-table {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform: perspective(900px) rotateX(32deg);
+  transform-origin: 50% 72%;
+  border-radius: 10px;
+  border: 14px solid #26160d;
+  border-top-width: 11px;
+  border-bottom-width: 24px;
+  background:
+    repeating-linear-gradient(
+      88deg,
+      transparent 0 108px,
+      rgba(12, 6, 3, 0.42) 109px 112px,
+      rgba(164, 118, 72, 0.08) 113px 115px
+    ),
+    radial-gradient(ellipse 66% 70% at 50% 40%, #7a5031 0%, #4b2d19 48%, #26160c 84%, #150b06 100%);
+  box-shadow:
+    0 24px 40px rgba(0, 0, 0, 0.92),
+    inset 0 2px 0 rgba(235, 198, 138, 0.3),
+    inset 0 0 64px rgba(10, 5, 2, 0.7);
+}
+
+/* Soft shadow cast by the Dealer's torso & elbows onto the far wooden tabletop */
+.dealer-table-shadow {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 310px;
+  height: 62px;
+  transform: translateX(-50%);
+  border-radius: 0 0 50% 50%;
+  background: radial-gradient(ellipse at 50% 0%, rgba(0, 0, 0, 0.78), rgba(0, 0, 0, 0.32) 54%, transparent 78%);
+  pointer-events: none;
+}
+
+.table-outer-bevel {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  border: 1.5px solid rgba(196, 158, 96, 0.28);
+  pointer-events: none;
+}
+
+.table-edge-ao {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 16px 26px rgba(0, 0, 0, 0.45), inset 0 -16px 24px rgba(0, 0, 0, 0.55);
+}
+
+/* Oxidized antique brass corner mounts */
+.table-brass-corners .corner {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--brass-dim);
+  opacity: 0.76;
+}
+.table-brass-corners .tl { top: 8px; left: 8px; border-right: 0; border-bottom: 0; }
+.table-brass-corners .tr { top: 8px; right: 8px; border-left: 0; border-bottom: 0; }
+.table-brass-corners .bl { bottom: 8px; left: 8px; border-right: 0; border-top: 0; }
+.table-brass-corners .br { bottom: 8px; right: 8px; border-left: 0; border-top: 0; }
+
+.table-surface-inlay {
+  position: absolute;
+  inset: 13% 10.5%;
+  border: 1.5px solid rgba(204, 168, 102, 0.24);
+  pointer-events: none;
+}
+
+.table-inner-frame {
+  position: absolute;
+  inset: 7px;
+  border: 1px dashed rgba(204, 168, 102, 0.14);
+}
+
+.table-center-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 190px;
+  height: 112px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1px solid rgba(204, 168, 102, 0.14);
+}
+
+.table-light-pool {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 54% 64% at 50% 42%,
+    rgba(246, 192, 118, 0.19),
+    rgba(210, 140, 68, 0.06) 54%,
+    transparent 80%
+  );
+}
+
+/* ---------- LAYER 5: Elevated Physical Tabletop Objects ---------- */
+
+/* Dealer's visible stash tray */
+.table-dealer-tray {
+  position: absolute;
+  z-index: 20;
+  left: 2.8%;
+  top: 9.5%;
+  width: clamp(134px, 15.8vw, 176px);
+  padding: 6px;
+  border: 1.5px solid rgba(132, 102, 58, 0.52);
+  border-radius: 3px;
+  background: linear-gradient(160deg, rgba(36, 25, 16, 0.95), rgba(16, 11, 8, 0.97));
+  box-shadow: 0 10px 18px rgba(0, 0, 0, 0.72);
+}
+
+.tray-plate-header {
+  padding: 2px 3px 5px;
+  border-bottom: 1px solid rgba(154, 121, 70, 0.32);
+  margin-bottom: 6px;
+  text-align: center;
+}
+
+.tray-plate-title {
+  font-family: var(--font-ui);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  color: var(--brass);
+}
+
+.dealer-item-slots {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  min-height: 48px;
+  align-items: center;
+}
+
+.dealer-stash-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 2px;
+  border: 1px solid rgba(122, 95, 56, 0.34);
+  background: rgba(12, 9, 7, 0.8);
+  border-radius: 2px;
+}
+
+.dealer-stash-slot .item-svg {
+  width: 28px;
+  height: 28px;
+}
+
+.dealer-stash-slot small {
+  margin-top: 2px;
+  font-family: var(--font-ui);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  color: var(--ivory-muted);
+  text-transform: uppercase;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.dealer-stash-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 2px;
+  color: rgba(158, 145, 125, 0.52);
+}
+
+/* Slotted brass & rosewood shell rack */
+.ammo-rack-wrap {
+  position: absolute;
+  z-index: 22;
+  left: 3%;
+  bottom: 10.5%;
+}
+
+.ammo-rack-label {
+  margin-bottom: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.6px;
+  color: var(--brass);
+  text-shadow: 0 2px 4px #000;
+}
+
+.shell-rack {
+  display: flex;
+  gap: 5px;
+  padding: 6px 8px;
+  border: 1.5px solid rgba(132, 102, 58, 0.5);
+  border-radius: 3px;
+  background: linear-gradient(180deg, #271b12, #150e09);
+  box-shadow:
+    0 12px 20px rgba(0, 0, 0, 0.78),
+    inset 0 1px 0 rgba(235, 224, 204, 0.1),
+    inset 0 2px 6px rgba(0, 0, 0, 0.8);
+}
+
+.rack-slot {
+  width: 17px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2px;
+}
+
+.rack-slot.empty {
+  border: 1px dashed rgba(145, 122, 86, 0.25);
+  background: rgba(0, 0, 0, 0.34);
+}
+
+.rack-slot .shell-svg {
+  width: 100%;
+  height: 100%;
+}
+
+.rack-slot.is-known-live .shell-svg {
+  filter: drop-shadow(0 0 7px rgba(208, 68, 54, 0.65));
+}
+
+.rack-slot.is-known-blank .shell-svg {
+  filter: drop-shadow(0 0 7px rgba(102, 144, 155, 0.65));
+}
+
+.shell-rack.rack-jolt {
+  animation: rack-jolt 480ms ease-out;
+}
+
+.gambling-table.table-reloading .rack-slot.loaded {
+  animation: shell-drop-in 380ms cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+.gambling-table.table-reloading .rack-slot.loaded:nth-child(2) { animation-delay: 55ms; }
+.gambling-table.table-reloading .rack-slot.loaded:nth-child(3) { animation-delay: 110ms; }
+.gambling-table.table-reloading .rack-slot.loaded:nth-child(4) { animation-delay: 165ms; }
+.gambling-table.table-reloading .rack-slot.loaded:nth-child(5) { animation-delay: 220ms; }
+.gambling-table.table-reloading .rack-slot.loaded:nth-child(6) { animation-delay: 275ms; }
+
+/* Hero Pump-Action Shotgun (interactive hover elevation & specular polish) */
+.weapon-anchor {
+  position: absolute;
+  z-index: 25;
+  left: 50%;
+  top: 47%;
+  width: clamp(320px, 42vw, 490px);
+  transform: translate3d(-50%, -50%, 0) rotate(-5deg);
+  transition: transform 200ms cubic-bezier(0.22, 0.85, 0.3, 1);
+  pointer-events: auto;
+  cursor: pointer;
+  border-radius: 10px;
+}
+
+.weapon-anchor[data-anim='rest']:hover,
+.weapon-anchor[data-anim='rest']:focus-visible {
+  transform: translate3d(-50%, -54%, 0) rotate(-4deg) scale(1.018);
+}
+
+.weapon-anchor[data-anim='rest']:hover .weapon-contact-shadow {
+  transform: translateY(5px) scale(1.04);
+  opacity: 0.78;
+}
+
+.game-viewport[data-focus='dealer'] .weapon-anchor[data-anim='rest'] {
+  transform: translate3d(-50%, -62%, 0) perspective(600px) rotateX(-16deg) rotate(-26deg) scale(0.96);
+}
+
+.game-viewport[data-focus='self'] .weapon-anchor[data-anim='rest'] {
+  transform: translate3d(-50%, -36%, 0) perspective(600px) rotateX(18deg) rotate(18deg) scale(1.08);
+}
+
+/* Dual-layer realistic 2.5D tabletop shadow (offset directional cast + tight contact AO) */
+.weapon-cast-shadow {
+  position: absolute;
+  left: 6%;
+  right: 4%;
+  bottom: -14px;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.22) 55%, transparent 78%);
+  transform: translate(10px, 6px);
+  pointer-events: none;
+}
+
+.weapon-contact-shadow {
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  bottom: 4px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.92), rgba(0, 0, 0, 0.42) 56%, transparent 78%);
+  transition: transform 200ms ease, opacity 200ms ease;
+}
+
+.shotgun-svg {
+  position: relative;
+  width: 100%;
+  height: auto;
+}
+
+.weapon-muzzle-flash {
+  position: absolute;
+  right: -28px;
+  top: 22%;
+  width: 96px;
+  height: 76px;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 22% 50%,
+    #fff4cf 0%,
+    #f2a74b 28%,
+    rgba(196, 48, 28, 0.65) 56%,
+    transparent 76%
+  );
+}
+
+.weapon-anchor[data-anim='recoil-dealer'] {
+  animation: weapon-recoil-dealer 660ms cubic-bezier(0.18, 0.9, 0.3, 1);
+}
+.weapon-anchor[data-anim='recoil-player'] {
+  animation: weapon-recoil-player 660ms cubic-bezier(0.18, 0.9, 0.3, 1);
+}
+.weapon-anchor[data-anim='recoil-dealer'] .weapon-muzzle-flash,
+.weapon-anchor[data-anim='recoil-player'] .weapon-muzzle-flash {
+  animation: muzzle-burst 260ms ease-out;
+}
+.weapon-anchor[data-anim='click-dealer'] {
+  animation: weapon-click-dealer 480ms ease-out;
+}
+.weapon-anchor[data-anim='click-player'] {
+  animation: weapon-click-player 480ms ease-out;
+}
+.weapon-anchor[data-anim='rack-eject'] {
+  animation: weapon-rack-body 540ms ease-out;
+}
+.weapon-anchor[data-anim='rack-eject'] .shotgun-pump-group {
+  animation: pump-slide 460ms ease-in-out;
+}
+.weapon-anchor[data-anim='inspect'] {
+  animation: weapon-inspect 620ms ease-in-out;
+}
+.weapon-anchor[data-anim='reload'] {
+  animation: weapon-reload 620ms ease-in-out;
+}
+.weapon-anchor[data-anim='reload'] .shotgun-pump-group {
+  animation: pump-slide 420ms ease-in-out 180ms;
+}
+
+/* Ejected shell spinning out of receiver */
+.ejected-shell-layer {
+  position: absolute;
+  z-index: 28;
+  left: 48%;
+  top: 40%;
+  width: 24px;
+  height: 54px;
+  pointer-events: none;
+}
+
+.ejected-shell-projectile {
+  position: absolute;
+  inset: 0;
+  will-change: transform, opacity;
+}
+
+.ejected-shell-projectile .shell-svg {
+  width: 18px;
+  height: 46px;
+}
+
+/* Magnifying Glass Verdict Seal */
+.verdict-seal {
+  position: absolute;
+  z-index: 32;
+  left: 50%;
+  top: 19%;
+  transform: translate3d(-50%, -50%, 28px);
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 40% 35%, #241b15, #0e0b09 80%);
+  border: 2.5px solid var(--brass);
+  box-shadow: 0 16px 30px rgba(0, 0, 0, 0.85), inset 0 0 18px rgba(0, 0, 0, 0.8);
+  animation: seal-pop 280ms cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.verdict-seal[data-shell='live'] {
+  border-color: var(--blood-bright);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.88), 0 0 22px rgba(176, 42, 30, 0.32);
+}
+
+.verdict-seal[data-shell='blank'] {
+  border-color: var(--slate-blank);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.88), 0 0 22px rgba(102, 144, 155, 0.28);
+}
+
+.verdict-ring {
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  border: 1px dashed rgba(214, 182, 126, 0.35);
+}
+
+.verdict-kicker {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  color: var(--ivory-muted);
+}
+
+.verdict-value {
+  margin-top: 2px;
+  font-family: var(--font-title);
+  font-size: 32px;
+  letter-spacing: 2px;
+  line-height: 1;
+  color: var(--ivory);
+}
+
+.verdict-seal[data-shell='live'] .verdict-value { color: #eb7c6f; }
+.verdict-seal[data-shell='blank'] .verdict-value { color: #9cc6d0; }
+
+/* Right tabletop storytelling props */
+.table-props-right {
+  position: absolute;
+  right: 4.5%;
+  bottom: 12.5%;
+  width: 156px;
+  height: 108px;
+  pointer-events: none;
+}
+
+.token-cluster {
+  position: absolute;
+  right: 84px;
+  bottom: 42px;
+}
+
+.gambling-token {
+  position: absolute;
+  width: 24px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid #23180d;
+  box-shadow: 0 5px 8px rgba(0, 0, 0, 0.74), inset 0 1px 1px rgba(255, 255, 255, 0.25);
+}
+
+.gambling-token.brass { background: radial-gradient(circle at 35% 35%, #d6b26f, #6e4f22); }
+.gambling-token.ivory { background: radial-gradient(circle at 35% 35%, #ddd0b7, #7d705c); }
+.gambling-token.crimson { background: radial-gradient(circle at 35% 35%, #a13429, #4a140f); }
+.gambling-token.t1 { left: 0; top: 0; }
+.gambling-token.t2 { left: 17px; top: 8px; }
+.gambling-token.t3 { left: 7px; top: -6px; }
+
+.vintage-matchbox {
+  position: absolute;
+  right: 78px;
+  bottom: 4px;
+  width: 48px;
+  height: 28px;
+  border-radius: 2px;
+  background: linear-gradient(135deg, #b89865, #7d5b32);
+  border: 1.5px solid #2b1d10;
+  box-shadow: 0 7px 12px rgba(0, 0, 0, 0.75);
+  transform: rotate(14deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.matchbox-strip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 4px;
+  background: #3a1e16;
+}
+
+.matchbox-mark {
+  font-size: 10px;
+  color: #541a12;
+  opacity: 0.78;
+}
+
+.brass-ashtray {
+  position: absolute;
+  right: 6px;
+  bottom: 10px;
+  width: 58px;
+  height: 36px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 42% 35%, #a88446, #533c1b 62%, #24190a 100%);
+  border: 2px solid #22170a;
+  box-shadow: 0 10px 16px rgba(0, 0, 0, 0.84), inset 0 4px 10px rgba(0, 0, 0, 0.72);
+}
+
+.ashtray-bowl {
+  position: absolute;
+  inset: 6px 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #2a2420, #120f0d);
+}
+
+.ashtray-cig {
+  position: absolute;
+  left: 16px;
+  top: 10px;
+  width: 34px;
+  height: 4.5px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #b97d42 0 26%, #d9ccb4 26% 88%, #362e29 88%);
+  transform: rotate(-16deg);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.7);
+}
+
+.ashtray-ember {
+  position: absolute;
+  right: -2px;
+  top: 0;
+  width: 5px;
+  height: 4.5px;
+  border-radius: 50%;
+  background: #f5682a;
+  box-shadow: 0 0 8px 2px rgba(245, 104, 42, 0.72);
+  animation: ember-glow 2.8s ease-in-out infinite alternate;
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes dealer-breathe {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(-2.4px) scaleY(1.011); }
+}
+
+@keyframes dealer-posture-sway {
+  0% { rotate: -0.45deg; }
+  100% { rotate: 0.45deg; }
+}
+
+@keyframes dealer-hand-idle {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-3.5px) rotate(1.8deg); }
+}
+
+@keyframes dealer-recoil-hit {
+  0%, 100% { transform: translateY(0) rotate(0deg); filter: none; }
+  18% { transform: translateY(-9px) rotate(-3.5deg); filter: brightness(1.45) sepia(0.32); }
+  45% { transform: translateY(3px) rotate(1.8deg); }
+}
+
+@keyframes weapon-recoil-dealer {
+  0% { transform: translate3d(-50%, -50%, 18px) rotate(-5deg); }
+  18% { transform: translate3d(-50%, -62%, 28px) rotate(-30deg) scale(1.07); }
+  40% { transform: translate3d(-54%, -46%, 22px) rotate(-22deg) scale(1.02); }
+  100% { transform: translate3d(-50%, -50%, 18px) rotate(-5deg); }
+}
+
+@keyframes weapon-recoil-player {
+  0% { transform: translate3d(-50%, -50%, 18px) rotate(-5deg); }
+  20% { transform: translate3d(-50%, -38%, 28px) rotate(20deg) scale(1.08); }
+  42% { transform: translate3d(-48%, -44%, 22px) rotate(13deg) scale(1.03); }
+  100% { transform: translate3d(-50%, -50%, 18px) rotate(-5deg); }
+}
+
+@keyframes weapon-click-dealer {
+  0%, 100% { transform: translate3d(-50%, -50%, 18px) rotate(-5deg); }
+  28% { transform: translate3d(-50%, -56%, 22px) rotate(-18deg) scale(1.02); }
+  58% { transform: translate3d(-50%, -52%, 20px) rotate(-14deg); }
+}
+
+@keyframes weapon-click-player {
+  0%, 100% { transform: translate3d(-50%, -50%, 18px) rotate(-5deg); }
+  28% { transform: translate3d(-50%, -44%, 22px) rotate(14deg) scale(1.02); }
+  58% { transform: translate3d(-50%, -46%, 20px) rotate(9deg); }
+}
+
+@keyframes weapon-rack-body {
+  0%, 100% { transform: translate3d(-50%, -50%, 18px) rotate(-5deg); }
+  30% { transform: translate3d(-52%, -52%, 22px) rotate(-9deg) scale(1.03); }
+  65% { transform: translate3d(-49%, -49%, 20px) rotate(-3deg); }
+}
+
+@keyframes pump-slide {
+  0%, 100% { transform: translateX(0); }
+  45% { transform: translateX(-34px); }
+}
+
+@keyframes weapon-inspect {
+  0%, 100% { transform: translate3d(-50%, -50%, 18px) rotate(-5deg); }
+  40% { transform: translate3d(-50%, -56%, 26px) rotate(3deg) scale(1.05); }
+}
+
+@keyframes weapon-reload {
+  0%, 100% { transform: translate3d(-50%, -50%, 18px) rotate(-5deg); }
+  35% { transform: translate3d(-50%, -46%, 22px) rotate(-11deg) scale(1.03); }
+  70% { transform: translate3d(-50%, -53%, 20px) rotate(-2deg); }
+}
+
+@keyframes muzzle-burst {
+  0% { opacity: 0; transform: scale(0.4); }
+  22% { opacity: 1; transform: scale(1.22); }
+  100% { opacity: 0; transform: scale(1.55); }
+}
+
+@keyframes eject-shell-arc {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+  45% { opacity: 1; transform: translate(48px, -68px) rotate(145deg) scale(0.95); }
+  100% { opacity: 0; transform: translate(118px, 18px) rotate(330deg) scale(0.75); }
+}
+
+@keyframes rack-jolt {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(6px); }
+  55% { transform: translateX(-4px); }
+}
+
+@keyframes shell-drop-in {
+  from { opacity: 0; transform: translateY(-16px) scale(0.86); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes seal-pop {
+  from { opacity: 0; transform: translate3d(-50%, -50%, 28px) scale(0.74); }
+  to { opacity: 1; transform: translate3d(-50%, -50%, 28px) scale(1); }
+}
+
+@keyframes ember-glow {
+  0% { opacity: 0.55; }
+  100% { opacity: 1; }
+}
+
+.dealer-rig.is-tense .dealer-hand-left,
+.dealer-rig.is-tense .dealer-hand-right {
+  animation: hand-nervous 0.38s ease-in-out infinite alternate;
+}
+
+@keyframes hand-nervous {
+  from { transform: translate(-1px, 0); }
+  to { transform: translate(1px, -2px); }
+}
+
+.dealer-speech {
+  margin-top: 6px;
+  max-width: 310px;
+  text-align: center;
+}
+
+.dealer-dialogue {
+  margin: 0;
+  padding: 4px 10px;
+  background: rgba(10, 8, 7, 0.82);
+  border: 1px solid rgba(154, 121, 70, 0.28);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--ivory-soft);
+}
+
+.dealer-bluff {
+  margin: 4px auto 0;
+  padding: 3px 9px;
+  background: rgba(42, 16, 13, 0.85);
+  border: 1px dashed rgba(208, 68, 54, 0.5);
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  font-style: italic;
+  color: #e69d92;
+}
+
+.rack-slot.is-known-double .shell-svg { filter: drop-shadow(0 0 8px rgba(223, 79, 38, 0.78)); }
+.rack-slot.is-known-poison .shell-svg { filter: drop-shadow(0 0 8px rgba(79, 143, 70, 0.75)); }
+.rack-slot.is-known-delayed .shell-svg { filter: drop-shadow(0 0 8px rgba(199, 148, 52, 0.75)); }
+.rack-slot.is-known-mystery .shell-svg { filter: drop-shadow(0 0 8px rgba(145, 102, 180, 0.75)); }
+.verdict-seal[data-shell='double'] { border-color: #df4f26; }
+.verdict-seal[data-shell='double'] .verdict-value { color: #f08968; font-size: 26px; }
+.verdict-seal[data-shell='poison'] { border-color: #4f8f46; }
+.verdict-seal[data-shell='poison'] .verdict-value { color: #8bc982; font-size: 26px; }
+.verdict-seal[data-shell='delayed'] { border-color: #c79434; }
+.verdict-seal[data-shell='delayed'] .verdict-value { color: #e6c173; font-size: 24px; }
+.verdict-seal[data-shell='mystery'] { border-color: #825da3; }
+.verdict-seal[data-shell='mystery'] .verdict-value { color: #c4a3e0; font-size: 24px; }
